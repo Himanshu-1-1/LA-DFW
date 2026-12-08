@@ -1,0 +1,85 @@
+/* =========================================================================
+   LA-DFW — Design tokens
+   Modern cultural hybrid. Palette grounded in the LADFW seal (navy + gold),
+   with festive saffron and maroon accents on a warm canvas.
+   ========================================================================= */
+
+:root {
+  /* ---- Brand ---- */
+  --navy:        #16244B; /* primary: header, headings, seal blue */
+  --navy-deep:   #0D162F; /* deepest navy: footer, overlays */
+  --navy-soft:   #27386B; /* lifted navy for gradients/borders */
+
+  --gold:        #C8A24A; /* primary accent: rules, icons, large text */
+  --gold-bright: #E3BE63; /* highlights on dark */
+  --gold-text:   #9A7A2E; /* gold-tone text that passes AA on light */
+
+  --saffron:     #E07B29; /* warm festive accent */
+  --maroon:      #8E2A3F; /* festive depth, primary button */
+  --maroon-deep: #6F1F30;
+
+  /* ---- Surfaces ---- */
+  --cream:    #FBF7EF; /* canvas */
+  --surface:  #FFFFFF;
+  --section:  #F5EEE1; /* warm section band */
+  --section-2:#EFE6D4;
+
+  /* ---- Text ---- */
+  --ink:    #1C1B22;
+  --text-2: #565160;
+  --muted:  #8A8594;
+  --on-dark:      #F7F2E8;
+  --on-dark-soft: #C7CBD8;
+
+  /* ---- Lines ---- */
+  --border:   #EAE1D1;
+  --border-2: #D8CCB4;
+  --hairline: rgba(22, 36, 75, 0.12);
+
+  /* ---- Tints ---- */
+  --gold-tint:   rgba(200, 162, 74, 0.12);
+  --gold-edge:   rgba(200, 162, 74, 0.34);
+  --maroon-tint: rgba(142, 42, 63, 0.08);
+  --navy-tint:   rgba(22, 36, 75, 0.06);
+
+  /* ---- Gradients ---- */
+  --grad-festive: linear-gradient(135deg, var(--maroon) 0%, var(--saffron) 100%);
+  --grad-gold:    linear-gradient(90deg, #B8923E, var(--gold-bright));
+  --grad-navy:    linear-gradient(160deg, #1B2C58 0%, var(--navy-deep) 100%);
+
+  /* ---- Type ---- */
+  --font-head: 'Fraunces', 'Georgia', 'Times New Roman', serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* fluid type scale */
+  --fs-display: clamp(2.6rem, 1.6rem + 4.2vw, 4.4rem);
+  --fs-h1:      clamp(2.1rem, 1.5rem + 2.6vw, 3.1rem);
+  --fs-h2:      clamp(1.7rem, 1.3rem + 1.7vw, 2.4rem);
+  --fs-h3:      clamp(1.25rem, 1.05rem + 0.8vw, 1.55rem);
+  --fs-lead:    clamp(1.05rem, 0.98rem + 0.4vw, 1.2rem);
+  --fs-body:    1rem;
+  --fs-sm:      0.9rem;
+  --fs-xs:      0.78rem;
+
+  /* ---- Layout ---- */
+  --content:  1200px;
+  --reading:  720px;
+  --gutter:   clamp(1.1rem, 0.6rem + 2vw, 2.4rem);
+
+  /* ---- Radii ---- */
+  --r-sm: 8px;
+  --r:    14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-pill: 999px;
+
+  /* ---- Shadows ---- */
+  --shadow-sm: 0 2px 10px rgba(22, 36, 75, 0.06);
+  --shadow:    0 10px 30px rgba(22, 36, 75, 0.10);
+  --shadow-lg: 0 24px 60px rgba(13, 22, 47, 0.18);
+
+  /* ---- Motion ---- */
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --t-fast: 0.18s;
+  --t:      0.3s;
+}
