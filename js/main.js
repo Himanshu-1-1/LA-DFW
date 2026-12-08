@@ -275,9 +275,22 @@
     if (!glass) return;
     glass.ready.then(function () { heroStage.setAttribute("data-lg-on", ""); }).catch(function () { heroStage.removeAttribute("data-lg-on"); });
 
-    // The background is static: it is redrawn only when the layout changes. The engine renders on demand,
-    // so once the hero is drawn nothing runs, and it is fully paused while the hero is off screen.
-    function repaint() { painter.draw(); glass.updateBackground(); glass.refresh(); }
+    // A slow, light animation: the mandala turns, the halo breathes, the diyas twinkle. It is throttled
+    // (24 fps desktop, 15 fps touch), runs only while the hero is on screen and the tab is visible, and is
+    // skipped entirely for prefers-reduced-motion and Save-Data visitors (they get the still composition).
+    var animate = !REDUCE && !(navigator.connection && navigator.connection.saveData);
+    var frameMs = 1000 / (FINE ? 24 : 15);
+    var running = false, raf = 0, last = 0;
+    function tick(now) {
+      raf = requestAnimationFrame(tick);
+      if (now - last < frameMs) return;
+      last = now;
+      painter.draw(now);
+      glass.updateBackground();
+    }
+    function play() { glass.resume(); if (animate && !running) { running = true; last = 0; raf = requestAnimationFrame(tick); } }
+    function stop() { running = false; cancelAnimationFrame(raf); glass.pause(); }
+    function repaint() { painter.draw(performance.now()); glass.updateBackground(); glass.refresh(); }
     var rt = 0;
     window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(repaint, 150); }, { passive: true });
     var art = heroStage.querySelector(".hero__art");
@@ -285,12 +298,12 @@
     var img = isHome ? heroStage.querySelector(".hero__frame img") : null;
     if (img && !img.complete) img.addEventListener("load", repaint, { once: true });
     if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (en) { en[0].isIntersecting ? glass.resume() : glass.pause(); }).observe(heroStage);
-    }
+      new IntersectionObserver(function (en) { en[0].isIntersecting ? play() : stop(); }).observe(heroStage);
+    } else play();
   }
 
-  /* ---- Procedural festive background (drawn once): navy, soft gold/saffron/maroon light, a gold mandala,
-          diya sparkles, and (home) the devotional painting, so the glass refracts real detail. */
+  /* ---- Procedural festive background: navy, soft gold/saffron/maroon light, a breathing golden
+          halo, a slowly turning gold mandala, twinkling diya sparkles, and (home) the devotional painting, so the glass refracts real detail. */
   function makePainter(stage, paintingImg) {
     var cv = document.createElement("canvas");
     var ctx = cv.getContext("2d");
@@ -351,13 +364,13 @@
           }
           o.restore();
         }
-        rings.push({ cv: oc, dir: d.dir, speed: 0.000018 + d.r * 0.000012 });
+        rings.push({ cv: oc, dir: d.dir, speed: 0.00005 - d.r * 0.00003 }); // rad/ms: inner ~2.3°/s, outer ~1.2°/s
       });
     }
 
     function resize() {
       var r = stage.getBoundingClientRect();
-      S = Math.min(window.devicePixelRatio || 1, 1.5);
+      S = Math.min(window.devicePixelRatio || 1, FINE ? 1.5 : 1.25);
       var w = Math.max(2, Math.round(r.width * S)), h = Math.max(2, Math.round(r.height * S));
       if (w !== W || h !== H) { W = cv.width = w; H = cv.height = h; buildRings(); }
       return r;
@@ -373,9 +386,10 @@
       ctx.closePath();
     }
 
-    function draw() {
+    function draw(t) {
       var sr = resize();
-      var t = 0, px = 0, py = 0; // static composition
+      t = t || 0;
+      var px = 0, py = 0;
 
       var g = ctx.createLinearGradient(0, 0, W * 0.4, H);
       g.addColorStop(0, "#1C2D5C"); g.addColorStop(1, "#0B1430");
@@ -402,6 +416,15 @@
         mx = fr.x + fr.w / 2; my = fr.y + fr.h / 2;
       } else { mx = W * 0.8; my = H * 0.52; }
       mx -= px * 18 * S; my -= py * 18 * S;
+      // breathing golden halo
+      var breath = 0.5 + 0.5 * Math.sin(t * 0.0009);
+      var hr = mandalaR * (0.62 + 0.06 * breath);
+      var halo = ctx.createRadialGradient(mx, my, 0, mx, my, hr);
+      halo.addColorStop(0, "rgba(255,226,150," + (0.2 + 0.14 * breath) + ")");
+      halo.addColorStop(0.5, "rgba(227,190,99," + (0.08 + 0.06 * breath) + ")");
+      halo.addColorStop(1, "rgba(227,190,99,0)");
+      ctx.fillStyle = halo;
+      ctx.fillRect(mx - hr, my - hr, hr * 2, hr * 2);
       rings.forEach(function (rg) {
         ctx.save();
         ctx.translate(mx, my);
