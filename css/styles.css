@@ -241,12 +241,20 @@ h1, h2, h3, h4 { font-family: var(--font-head); font-weight: 600; line-height: 1
 .involve__card h3 { color: #fff; font-size: 1.2rem; }
 .involve__card p { color: var(--on-dark-soft); font-size: 0.92rem; margin: 0.4rem 0 1.1rem; }
 
-/* socials */
-.socials { display: flex; gap: 0.6rem; }
-.socials a { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
-  background: rgba(255,255,255,0.08); color: var(--on-dark-soft); transition: background var(--t-fast), color var(--t-fast), transform var(--t-fast); }
-.socials a:hover { background: var(--gold); color: var(--navy-deep); transform: translateY(-2px); }
-.socials svg { width: 19px; height: 19px; }
+/* socials: the official Facebook / Instagram / YouTube logos (Simple Icons, CC0) in brand colour,
+   each on a white badge; the badge lifts and glows in its brand colour on hover */
+.socials { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+.socials a { --glow: rgba(255, 255, 255, 0.3); width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  background: #fff; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55), 0 6px 16px rgba(5, 10, 26, 0.3);
+  transition: transform var(--t) var(--ease), box-shadow var(--t) var(--ease); }
+.socials a:hover { transform: translateY(-3px) scale(1.07); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85), 0 10px 26px var(--glow); }
+.socials svg { width: 24px; height: 24px; }
+.social--fb { --glow: rgba(8, 102, 255, 0.6); }
+.social--fb svg { width: 28px; height: 28px; }
+.social--ig { --glow: rgba(214, 36, 159, 0.55); }
+.social--ig svg { width: 24px; height: 24px; }
+.social--yt { --glow: rgba(255, 0, 0, 0.5); }
+.social--yt svg { width: 28px; height: 28px; }
 
 /* =========================================================================
    FOOTER
