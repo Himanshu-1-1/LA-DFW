@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 28" width="160" height="28" fill="none" stroke="#C8A24A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Lotus ornament for section headings -->
+  <path d="M4 20 H52" stroke-opacity=".55"/><path d="M108 20 H156" stroke-opacity=".55"/>
+  <circle cx="58" cy="20" r="1.6" fill="#C8A24A" stroke="none"/><circle cx="102" cy="20" r="1.6" fill="#C8A24A" stroke="none"/>
+  <path d="M80 4 C73 10 73 17 80 21 C87 17 87 10 80 4 Z" fill="#C8A24A" fill-opacity=".14"/>
+  <path d="M80 21 C74 19 68 14 66 8 C72 9 77 13 80 21 Z"/>
+  <path d="M80 21 C86 19 92 14 94 8 C88 9 83 13 80 21 Z"/>
+  <path d="M80 21 C73 22 66 20 62 15 C68 14 75 16 80 21 Z" stroke-opacity=".8"/>
+  <path d="M80 21 C87 22 94 20 98 15 C92 14 85 16 80 21 Z" stroke-opacity=".8"/>
+  <path d="M66 24 H94" stroke-opacity=".7"/>
+</svg>

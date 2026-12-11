@@ -469,3 +469,151 @@
     return { canvas: cv, draw: draw };
   }
 })();
+
+/* =========================================================================
+   UX LAYER 2: self-drawing icons, live event status, photo viewer, image fade-in.
+   ========================================================================= */
+(function () {
+  "use strict";
+  var REDUCE = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---- Line icons draw themselves when they scroll into view ---- */
+  var ICONS = ".feature__icon svg, .event-meta svg, .detail-list svg, .aside-card .fact svg, .notice svg, .footer__contact svg";
+  if (!REDUCE && "IntersectionObserver" in window) {
+    var drawIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        drawIO.unobserve(en.target);
+        var parts = en.target.querySelectorAll(".draw-ready");
+        requestAnimationFrame(function () {
+          parts.forEach(function (p, i) { p.style.transitionDelay = (0.15 + i * 0.12) + "s"; p.style.strokeDashoffset = "0"; });
+        });
+      });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    document.querySelectorAll(ICONS).forEach(function (svg) {
+      var ok = false;
+      svg.querySelectorAll("path, circle, rect, line, polyline, ellipse").forEach(function (el) {
+        var stroke = el.getAttribute("stroke");
+        if (!stroke || stroke === "none" || typeof el.getTotalLength !== "function") return;
+        var len = 0;
+        try { len = el.getTotalLength(); } catch (e) { len = 0; }
+        if (!(len > 0)) return;
+        len = Math.ceil(len) + 1;
+        el.style.strokeDasharray = len + " " + len;
+        el.style.strokeDashoffset = String(len);
+        el.classList.add("draw-ready");
+        ok = true;
+      });
+      if (ok) drawIO.observe(svg);
+    });
+  }
+
+  /* ---- Live event status: countdown on the next event, past events marked and moved last ---- */
+  var MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  document.querySelectorAll(".event-card").forEach(function (card) {
+    var chip = card.querySelector(".date-chip");
+    if (!chip || card.querySelector(".tag--past")) return; // archive cards are already labelled
+    var mEl = chip.querySelector(".m"), dEl = chip.querySelector(".d"), yEl = chip.querySelector(".y");
+    if (!mEl || !dEl || !yEl) return;
+    var m = MONTHS[mEl.textContent.trim().slice(0, 3).toLowerCase()], d = parseInt(dEl.textContent, 10), y = parseInt(yEl.textContent, 10);
+    if (m === undefined || !d || !y) return;
+    var diff = Math.round((new Date(y, m, d) - today) / 86400000);
+    var badge = document.createElement("span");
+    if (diff < 0) {
+      card.classList.add("is-past");
+      badge.className = "when when--past";
+      badge.textContent = "Past event";
+      card.querySelectorAll(".event-card__foot .btn").forEach(function (b) {
+        if (/rsvp/i.test(b.textContent)) {
+          b.textContent = "Event has ended";
+          b.classList.add("is-ended");
+          b.setAttribute("aria-disabled", "true");
+          b.setAttribute("tabindex", "-1");
+          b.removeAttribute("href");
+        }
+      });
+    } else if (diff <= 60) {
+      card.classList.add("is-soon");
+      badge.className = "when when--soon";
+      badge.innerHTML = "<i aria-hidden=\"true\"></i>";
+      badge.appendChild(document.createTextNode(diff === 0 ? "Today" : diff === 1 ? "Tomorrow" : "In " + diff + " days"));
+    } else return;
+    var top = card.querySelector(".event-card__top"), tag = top && top.querySelector(".tag");
+    if (!top) return;
+    var wrap = document.createElement("div");
+    wrap.className = "tags";
+    if (tag) wrap.appendChild(tag);
+    wrap.appendChild(badge);
+    top.appendChild(wrap);
+  });
+
+  /* ---- Images fade in as they load ---- */
+  document.querySelectorAll('main img[loading="lazy"]').forEach(function (img) {
+    if (img.complete && img.naturalWidth) return;
+    img.classList.add("lazy-fade");
+    var done = function () { img.classList.add("is-loaded"); };
+    img.addEventListener("load", done, { once: true });
+    img.addEventListener("error", done, { once: true });
+  });
+
+  /* ---- Photo viewer: click any photo or headshot to see it large ---- */
+  var shots = Array.prototype.filter.call(document.querySelectorAll("main img"), function (img) {
+    if (img.closest(".hero, a, button, .sponsor-card, .lockup")) return false;
+    var w = parseInt(img.getAttribute("width"), 10) || img.naturalWidth || 0;
+    return w >= 300;
+  });
+  if (!shots.length || typeof HTMLDialogElement !== "function") return;
+  var ICON = {
+    close: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    prev: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    next: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  };
+  var dlg = document.createElement("dialog");
+  dlg.className = "lightbox";
+  dlg.setAttribute("aria-label", "Photo viewer");
+  dlg.innerHTML = '<figure><img alt="" /><figcaption></figcaption></figure>' +
+    '<span class="lightbox__count" aria-live="polite"></span>' +
+    '<button type="button" class="lightbox__btn lightbox__close" aria-label="Close">' + ICON.close + "</button>" +
+    (shots.length > 1 ? '<button type="button" class="lightbox__btn lightbox__prev" aria-label="Previous photo">' + ICON.prev + "</button>" +
+      '<button type="button" class="lightbox__btn lightbox__next" aria-label="Next photo">' + ICON.next + "</button>" : "");
+  document.body.appendChild(dlg);
+  var big = dlg.querySelector("img"), cap = dlg.querySelector("figcaption"), count = dlg.querySelector(".lightbox__count");
+  var at = 0, lastFocus = null;
+  function show(i) {
+    at = (i + shots.length) % shots.length;
+    var s = shots[at];
+    big.src = s.currentSrc || s.src;
+    big.alt = s.alt || "";
+    cap.textContent = s.alt || "";
+    count.textContent = shots.length > 1 ? (at + 1) + " / " + shots.length : "";
+  }
+  function open(i) { lastFocus = document.activeElement; show(i); dlg.showModal(); document.body.style.overflow = "hidden"; }
+  dlg.addEventListener("close", function () { document.body.style.overflow = ""; if (lastFocus && lastFocus.focus) lastFocus.focus(); });
+  dlg.addEventListener("click", function (e) {
+    if (e.target === dlg) dlg.close();
+    var b = e.target.closest(".lightbox__btn");
+    if (!b) return;
+    if (b.classList.contains("lightbox__close")) dlg.close();
+    else show(at + (b.classList.contains("lightbox__next") ? 1 : -1));
+  });
+  dlg.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight" && shots.length > 1) show(at + 1);
+    else if (e.key === "ArrowLeft" && shots.length > 1) show(at - 1);
+  });
+  var x0 = null;
+  dlg.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  dlg.addEventListener("touchend", function (e) {
+    if (x0 === null || shots.length < 2) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) show(at + (dx < 0 ? 1 : -1));
+    x0 = null;
+  });
+  shots.forEach(function (img, i) {
+    img.classList.add("zoomable");
+    img.setAttribute("tabindex", "0");
+    img.setAttribute("aria-haspopup", "dialog");
+    img.addEventListener("click", function () { open(i); });
+    img.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(i); } });
+  });
+})();

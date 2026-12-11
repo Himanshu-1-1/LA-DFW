@@ -651,3 +651,102 @@ html { scrollbar-color: var(--navy-soft) var(--cream); }
 }
 .feature { background: linear-gradient(180deg, #fff 0%, #fffdf8 100%); }
 .feature { border-top: 3px solid var(--gold); }
+
+/* =========================================================================
+   ORNAMENT & UX LAYER 2 — toran, lotus, mandala watermarks, self-drawing icons,
+   live event status, photo viewer, page transitions. All static SVG + CSS.
+   ========================================================================= */
+
+/* ---- Toran: a marigold & mango-leaf garland hanging from the hero's lower edge ---- */
+.hero + section, .page-hero + section { position: relative; }
+.hero + section::before, .page-hero + section::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 52px; z-index: 2; pointer-events: none;
+  background: url("../assets/img/toran.svg") repeat-x 0 0 / 130px 52px;
+  filter: drop-shadow(0 4px 4px rgba(13, 22, 47, 0.18));
+}
+@media (max-width: 760px) {
+  .hero + section::before, .page-hero + section::before { height: 40px; background-size: 100px 40px; }
+}
+
+/* ---- Lotus ornament under centred section headings: opens as the heading reveals ---- */
+.sec-head--center h2::after {
+  content: ""; display: block; width: 150px; height: 26px; margin: 0.9rem auto 0;
+  background: url("../assets/img/lotus.svg") center / contain no-repeat;
+  transform: scaleX(0.2); opacity: 0; transition: transform 1.1s var(--ease) 0.3s, opacity 0.8s var(--ease) 0.3s;
+}
+.sec-head--center.is-in h2::after, .no-js .sec-head--center h2::after { transform: none; opacity: 1; }
+
+/* ---- Faint gold mandala watermarks that turn very slowly ---- */
+.section--tint, .section--navy { position: relative; overflow-x: clip; isolation: isolate; }
+.section--tint::after, .section--navy::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; width: 560px; height: 560px;
+  background: url("../assets/img/mandala.svg") center / contain no-repeat;
+  animation: lg-turn 240s linear infinite;
+}
+.section--tint::after { right: -200px; top: -160px; opacity: 0.16; }
+.section--navy::after { left: -220px; bottom: -240px; opacity: 0.12; }
+@keyframes lg-turn { to { rotate: 360deg; } }
+
+/* ---- Line icons draw themselves when they scroll into view (dash lengths set by main.js) ---- */
+.draw-ready { transition: stroke-dashoffset 1.3s var(--ease); }
+
+/* ---- Live event status ---- */
+.when { display: inline-flex; align-items: center; gap: 0.45rem; align-self: flex-start; font-size: 0.7rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; padding: 0.32rem 0.7rem; border-radius: var(--r-pill); white-space: nowrap; }
+.when--soon { background: rgba(224, 123, 41, 0.12); color: #B4561A; }
+.when--soon i { width: 8px; height: 8px; border-radius: 50%; background: var(--saffron); position: relative; }
+.when--soon i::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--saffron);
+  animation: lg-ping 1.8s var(--ease) infinite; }
+@keyframes lg-ping { from { opacity: 0.8; scale: 0.6; } to { opacity: 0; scale: 1.5; } }
+.when--past { background: var(--navy-tint); color: var(--text-2); }
+.event-card__top .tags { display: flex; flex-direction: column; align-items: flex-end; gap: 0.4rem; }
+.event-card.is-soon { box-shadow: 0 0 0 2px rgba(224, 123, 41, 0.35), 0 18px 40px -18px rgba(224, 123, 41, 0.45); }
+.event-card.is-past { order: 2; }
+.event-card.is-past .event-card__body > :not(.event-card__foot) { opacity: 0.62; }
+.event-card.is-past .event-card__accent { filter: grayscale(1); opacity: 0.5; }
+.btn.is-ended { --_bg: var(--navy-tint); --_fg: var(--text-2); box-shadow: none; pointer-events: none; }
+
+/* ---- Photo viewer ---- */
+.zoomable { cursor: zoom-in; }
+.zoomable:focus-visible { outline: 3px solid var(--saffron); outline-offset: 3px; }
+.lightbox { border: 0; padding: 0; margin: 0; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none;
+  background: transparent; overflow: hidden; color: #fff; }
+.lightbox[open] { display: grid; place-items: center; }
+.lightbox::backdrop { background: rgba(8, 13, 30, 0.82); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.lightbox[open] { animation: lb-in 0.35s var(--ease); }
+.lightbox[open]::backdrop { animation: lb-fade 0.35s var(--ease); }
+@keyframes lb-in { from { opacity: 0; scale: 0.94; } }
+@keyframes lb-fade { from { opacity: 0; } }
+.lightbox figure { margin: 0; display: grid; gap: 0.8rem; justify-items: center; }
+.lightbox img { max-width: min(86vw, 1200px); max-height: 78dvh; width: auto; height: auto; border-radius: var(--r);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); border: 2px solid rgba(227, 190, 99, 0.6); background: #111; }
+.lightbox figcaption { max-width: 70ch; text-align: center; font-size: 0.92rem; color: var(--on-dark-soft); }
+.lightbox__btn { position: absolute; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.12); color: #fff;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background 0.25s, scale 0.25s; }
+.lightbox__btn:hover { background: rgba(255, 255, 255, 0.24); scale: 1.06; }
+.lightbox__btn svg { width: 22px; height: 22px; }
+.lightbox__close { top: 18px; right: 18px; }
+.lightbox__prev { left: 18px; top: 50%; translate: 0 -50%; }
+.lightbox__next { right: 18px; top: 50%; translate: 0 -50%; }
+.lightbox__count { position: absolute; top: 26px; left: 50%; translate: -50% 0; font-size: 0.8rem; letter-spacing: 0.12em; color: var(--on-dark-soft); }
+
+/* ---- Images fade in as they load ---- */
+img.lazy-fade { opacity: 0; transition: opacity 0.7s var(--ease); }
+img.lazy-fade.is-loaded { opacity: 1; }
+
+/* ---- Smooth cross-page transitions (header stays put) ---- */
+@view-transition { navigation: auto; }
+.site-header { view-transition-name: site-header; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.32s; }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  .section--tint::after, .section--navy::after, .when--soon i::after { animation: none; }
+  .sec-head--center h2::after { transform: none; opacity: 1; }
+}
+@media (max-width: 640px) {
+  .lightbox__prev, .lightbox__next { top: auto; bottom: 22px; translate: none; }
+  .lightbox__prev { left: calc(50% - 60px); }
+  .lightbox__next { right: calc(50% - 60px); }
+}

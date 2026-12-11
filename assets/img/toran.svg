@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 64" width="160" height="64">
+  <!-- Toran: a festive doorway garland of marigolds and mango leaves. Tiles seamlessly along x. -->
+  <defs>
+    <radialGradient id="m" cx="40%" cy="35%" r="65%">
+      <stop offset="0" stop-color="#FFD25A"/><stop offset=".55" stop-color="#F7A21B"/><stop offset="1" stop-color="#D9640F"/>
+    </radialGradient>
+    <radialGradient id="r" cx="40%" cy="35%" r="65%">
+      <stop offset="0" stop-color="#FFB26B"/><stop offset=".6" stop-color="#E5552C"/><stop offset="1" stop-color="#A8261E"/>
+    </radialGradient>
+    <linearGradient id="l" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5FA54F"/><stop offset="1" stop-color="#2E6B33"/>
+    </linearGradient>
+  </defs>
+  <!-- swag string -->
+  <path d="M0 6 Q80 22 160 6" fill="none" stroke="#B8923E" stroke-width="2" stroke-linecap="round"/>
+  <path d="M0 6 Q80 22 160 6" fill="none" stroke="#E3BE63" stroke-width=".7" stroke-dasharray="2 3"/>
+  <!-- marigold drops -->
+  <g stroke="#B8923E" stroke-width="1">
+    <line x1="40" y1="12" x2="40" y2="33"/><line x1="120" y1="12" x2="120" y2="33"/>
+  </g>
+  <g>
+    <circle cx="40" cy="17" r="5.2" fill="url(#m)"/><circle cx="40" cy="26.5" r="4.6" fill="url(#r)"/><circle cx="40" cy="35" r="4" fill="url(#m)"/>
+    <circle cx="120" cy="17" r="5.2" fill="url(#m)"/><circle cx="120" cy="26.5" r="4.6" fill="url(#r)"/><circle cx="120" cy="35" r="4" fill="url(#m)"/>
+  </g>
+  <g fill="none" stroke="#9A4A0C" stroke-opacity=".35" stroke-width=".6">
+    <circle cx="40" cy="17" r="2.6"/><circle cx="40" cy="35" r="2"/><circle cx="120" cy="17" r="2.6"/><circle cx="120" cy="35" r="2"/>
+  </g>
+  <!-- centre: mango leaf with a marigold crown -->
+  <path d="M80 15 C69 27 71 44 80 56 C89 44 91 27 80 15 Z" fill="url(#l)"/>
+  <path d="M80 18 L80 53" stroke="#9BD08A" stroke-width=".8" stroke-linecap="round"/>
+  <path d="M80 26 l-4 -3 M80 33 l-5 -3.4 M80 40 l-4 -3 M80 26 l4 -3 M80 33 l5 -3.4 M80 40 l4 -3" stroke="#9BD08A" stroke-width=".6" stroke-linecap="round"/>
+  <circle cx="80" cy="15" r="5.4" fill="url(#m)"/>
+  <circle cx="80" cy="15" r="2.7" fill="none" stroke="#9A4A0C" stroke-opacity=".35" stroke-width=".6"/>
+  <!-- small leaves at the seam (half on each edge, they meet when tiled) -->
+  <path d="M0 6 C-6 14 -5 24 0 31 C5 24 6 14 0 6 Z" fill="url(#l)"/>
+  <path d="M160 6 C154 14 155 24 160 31 C165 24 166 14 160 6 Z" fill="url(#l)"/>
+  <circle cx="0" cy="6" r="4.2" fill="url(#r)"/><circle cx="160" cy="6" r="4.2" fill="url(#r)"/>
+</svg>
