@@ -750,3 +750,9 @@ img.lazy-fade.is-loaded { opacity: 1; }
   .lightbox__prev { left: calc(50% - 60px); }
   .lightbox__next { right: calc(50% - 60px); }
 }
+
+/* Home hero: "Become a Sponsor" as a solid white button */
+.hero .hero__cta .btn--on-dark { --_bg: #fff; --_fg: var(--navy); --_bd: #fff; text-shadow: none;
+  box-shadow: 0 6px 18px rgba(5, 10, 26, 0.3); }
+.hero .hero__cta .btn--on-dark:hover { --_bg: #fff; box-shadow: 0 12px 28px rgba(5, 10, 26, 0.38); }
+.hero .hero__cta .btn--on-dark::after { background: linear-gradient(110deg, transparent 28%, rgba(200, 162, 74, 0.32) 50%, transparent 72%); }

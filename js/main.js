@@ -226,7 +226,6 @@
   function markGlass(el, group) { if (el) { el.classList.add("glass"); glassEls.push({ el: el, group: group }); } }
   if (isHome) {
     document.querySelectorAll(".hero__meta > div").forEach(function (d, i) { markGlass(d, "pill" + i); });
-    markGlass(heroStage.querySelector(".hero__cta .btn--on-dark"), "cta");
     markGlass(heroStage.querySelector(".hero__badge"), "badge");
   } else {
     markGlass(heroStage.querySelector(".breadcrumb"), "crumb");
